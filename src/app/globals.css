@@ -1,0 +1,113 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --bg: #f3f7fb;
+  --card: #ffffff;
+  --text: #0f1c2e;
+  --text-2: #27384d;
+  --muted: #516174;
+  --faint: #8a99ab;
+  --border: #e2e8f0;
+  --soft: #f1f5f9;
+  --brand: #1f7ae0;
+  --brand-600: #1666c4;
+  --brand-700: #13539e;
+  --brand-soft: #eef5ff;
+
+  --good-bg: #ecfdf5;
+  --good-text: #047857;
+  --good-ring: #a7f3d0;
+  --good-dot: #10b981;
+  --warn-bg: #fffbeb;
+  --warn-text: #b45309;
+  --warn-ring: #fde68a;
+  --warn-dot: #f59e0b;
+  --bad-bg: #fff1f2;
+  --bad-text: #be123c;
+  --bad-ring: #fecdd3;
+  --bad-dot: #f43f5e;
+
+  --shadow-card: rgba(15, 28, 46, 0.07);
+  --shadow-pop: rgba(15, 28, 46, 0.12);
+}
+
+.dark {
+  color-scheme: dark;
+  /* Charcoal trung tính cho TV: nền đậm, thẻ tách lớp rõ, viền đủ sáng để xem từ xa */
+  --bg: #101318;
+  --card: #1d232c;
+  --text: #ffffff;
+  --text-2: #dbe5ee;
+  --muted: #b6c4d1;
+  --faint: #8b9aa9;
+  --border: #38434f;
+  --soft: #272e38;
+  --brand: #5aa9f5;
+  --brand-600: #4091e8;
+  --brand-700: #8cc4fb;
+  --brand-soft: #22384d;
+
+  --good-bg: #16301f;
+  --good-text: #4ade9e;
+  --good-ring: #2f6346;
+  --good-dot: #34d399;
+  --warn-bg: #33260e;
+  --warn-text: #fbbf5c;
+  --warn-ring: #6b5320;
+  --warn-dot: #fbbf24;
+  --bad-bg: #341820;
+  --bad-text: #fb7d8e;
+  --bad-ring: #6b2f3c;
+  --bad-dot: #fb7185;
+
+  --shadow-card: rgba(0, 0, 0, 0.28);
+  --shadow-pop: rgba(0, 0, 0, 0.45);
+}
+
+.dark body {
+  background-image: radial-gradient(
+    1200px 620px at 85% -12%,
+    #1d2834 0%,
+    transparent 60%
+  );
+  background-attachment: fixed;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  @apply text-ink-900 antialiased;
+  background: var(--bg);
+  font-family: "Inter", "system-ui", "Segoe UI", "Be Vietnam Pro", "Roboto",
+    "Arial", sans-serif;
+  font-feature-settings: "tnum" 1, "cv03" 1;
+}
+
+/* Bảng lớn dành cho TV: chữ rõ, đường kẻ đậm, không rườm rà */
+.board-table th {
+  @apply whitespace-nowrap font-bold;
+}
+.board-table td {
+  @apply whitespace-nowrap;
+}
+
+/* Scrollbar gọn, sáng nền */
+::-webkit-scrollbar {
+  height: 10px;
+  width: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--faint);
+  border-radius: full;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}

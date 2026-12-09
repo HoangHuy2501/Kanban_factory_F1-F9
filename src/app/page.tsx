@@ -1,78 +1,89 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { Factory, Layers } from "lucide-react";
+import { useState } from "react";
+import { Factory, Layers, Workflow } from "lucide-react";
 import { LINE_GROUPS } from "@/data/mock";
 import LineCard from "@/components/LineCard";
-import Clock from "@/components/Clock";
-import Controls from "@/components/Controls";
+import DashboardBar from "@/components/DashboardBar";
 import { useApp } from "@/components/AppProvider";
+
+const factories = [...new Set(LINE_GROUPS.map(({ factory }) => factory))].sort();
+const factoryLines = factories.map((factory) => ({
+  factory,
+  count: LINE_GROUPS.filter((group) => group.factory === factory).length,
+}));
+const maxLines = Math.max(...factoryLines.map(({ count }) => count));
+const totalStages = LINE_GROUPS.reduce((count, group) => count + group.tabs.length, 0);
 
 export default function PortalPage() {
   const { t } = useApp();
-  const totalStages = LINE_GROUPS.reduce((s, g) => s + g.tabs.length, 0);
+  const [factory, setFactory] = useState<string | null>(null);
+  const groups = factory ? LINE_GROUPS.filter((group) => group.factory === factory) : LINE_GROUPS;
+  const metrics = [
+    { icon: Factory, label: t("kpi.factories"), value: factories.length },
+    { icon: Workflow, label: t("kpi.lines"), value: LINE_GROUPS.length },
+    { icon: Layers, label: t("kpi.stages"), value: totalStages },
+  ];
 
   return (
-    <main className="mx-auto max-w-[1700px] px-6 py-6">
-      {/* ===== Header ===== */}
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-500 text-white shadow-card">
-            <Factory className="h-5 w-5" strokeWidth={2.2} />
-          </span>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-ink-900">
-              {t("app.title")}
-            </h1>
-            <p className="text-sm text-ink-500">{t("app.subtitle")}</p>
+    <>
+      <DashboardBar />
+      <main className="dashboard-shell">
+        <header className="overview-heading">
+          <h1>{t("overview.title")}</h1>
+          <p>{t("app.subtitle")}</p>
+        </header>
+
+        <section className="overview-grid" aria-label={t("overview.title")}>
+          <div className="overview-metrics">
+            {metrics.map(({ icon: Icon, label, value }) => (
+              <div className="overview-metric" key={label}>
+                <Icon size={20} aria-hidden="true" />
+                <p>{label}</p>
+                <strong>{value}</strong>
+              </div>
+            ))}
           </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <Controls />
-          <div className="rounded-xl bg-card px-4 py-2.5 text-right shadow-card ring-1 ring-line">
-            <Clock className="text-base font-semibold text-ink-700" />
+
+          <section className="factory-panel" aria-labelledby="factory-heading">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="factory-heading">{t("overview.byFactory")}</h2>
+              <button type="button" className="factory-reset" aria-pressed={!factory} onClick={() => setFactory(null)}>
+                {t("overview.all")}
+              </button>
+            </div>
+            <div className="factory-chart">
+              {factoryLines.map(({ factory: code, count }) => (
+                <button
+                  key={code}
+                  type="button"
+                  aria-pressed={factory === code}
+                  aria-controls="line-directory"
+                  aria-label={t("overview.factoryCount", { factory: code, count })}
+                  onClick={() => setFactory(factory === code ? null : code)}
+                >
+                  <span>{code}</span>
+                  <span className="factory-track" aria-hidden="true">
+                    <span style={{ width: `${(count / maxLines) * 100}%` }} />
+                  </span>
+                  <strong>{count}</strong>
+                </button>
+              ))}
+            </div>
+          </section>
+        </section>
+
+        <section id="line-directory" className="line-directory" aria-labelledby="directory-heading">
+          <div className="directory-heading">
+            <h2 id="directory-heading">{t("overview.directory")}</h2>
+            <p role="status">{t("overview.visible", { shown: groups.length, total: LINE_GROUPS.length })}</p>
           </div>
-        </div>
-      </header>
-
-      {/* ===== KPI strip ===== */}
-      <section className="mt-5 grid grid-cols-2 gap-4 lg:max-w-md">
-        <Kpi icon={<Factory className="h-4 w-4" />} label={t("kpi.lines")} value={String(LINE_GROUPS.length)} />
-        <Kpi icon={<Layers className="h-4 w-4" />} label={t("kpi.stages")} value={String(totalStages)} />
-      </section>
-
-      {/* ===== Line cards ===== */}
-      <section className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-        {LINE_GROUPS.map((group) => (
-          <LineCard key={group.code} group={group} />
-        ))}
-      </section>
-
-      <footer className="mt-8 text-center text-xs text-ink-300">
-        {t("foot.mock")}
-      </footer>
-    </main>
-  );
-}
-
-function Kpi({
-  icon,
-  label,
-  value,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="flex items-center gap-3 rounded-xl bg-card p-4 shadow-card ring-1 ring-line">
-      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-        {icon}
-      </span>
-      <div>
-        <p className="text-[11px] font-medium uppercase tracking-wide text-ink-300">{label}</p>
-        <p className="text-xl font-bold tabular-nums text-ink-900">{value}</p>
-      </div>
-    </div>
+          <div className="line-grid">
+            {groups.map((group) => <LineCard key={group.code} group={group} />)}
+          </div>
+        </section>
+        <footer className="dashboard-foot">{t("foot.mock")}</footer>
+      </main>
+    </>
   );
 }

@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
 import {
-  ArrowLeft,
   AlertTriangle,
   CheckCircle2,
   Users,
@@ -17,12 +15,11 @@ import {
   STATUS_META,
 } from "@/lib/format";
 import { LINE_ICON, LINE_ACCENT } from "./lineIcon";
-import Clock from "./Clock";
-import Controls from "./Controls";
+import DashboardBar from "./DashboardBar";
 import { useApp } from "./AppProvider";
 
 const PAGINATE_MS = 20_000;
-const CHROME_PX = 160;
+const CHROME_PX = 200;
 const FALLBACK_ROW_H = 48;
 
 export default function BoardView({ group }: { group: LineGroup }) {
@@ -46,7 +43,7 @@ export default function BoardView({ group }: { group: LineGroup }) {
   }, []);
 
   useEffect(() => {
-    const tr = document.querySelector<HTMLTableRowElement>("tbody tr");
+    const tr = sectionRef.current?.querySelector<HTMLTableRowElement>("tbody tr");
     if (tr) setRowH(tr.offsetHeight || FALLBACK_ROW_H);
   }, [active, page]);
 
@@ -89,145 +86,121 @@ export default function BoardView({ group }: { group: LineGroup }) {
   }, [active]);
 
   const totalStatus = statusOfRate(totals.rate);
-  const totalMeta = STATUS_META[totalStatus];
   const Icon = LINE_ICON[group.type];
   const accent = LINE_ACCENT[group.type];
   const stageTitle = lang === "vi" ? active.titleVi : active.titleEn;
 
   return (
-    <main className="mx-auto max-w-[1700px] px-5 py-5">
-      {/* ===== Top bar ===== */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/"
-          className="flex items-center gap-2 rounded-lg bg-card px-3.5 py-2 text-sm font-semibold text-ink-700 shadow-card ring-1 ring-line transition hover:text-brand-600"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {t("board.back")}
-        </Link>
-        <div className="flex items-center gap-3">
-          <Controls />
-          <div className="flex items-center gap-2.5 rounded-xl bg-card px-4 py-2.5 shadow-card ring-1 ring-line">
-            <Clock className="font-semibold text-ink-700" />
+    <>
+      <DashboardBar board />
+      <main className="dashboard-shell board-shell">
+        <header className="board-hero">
+          <div className="board-hero-label">
+            <span className={cn("line-icon", accent.tile)}>
+              <Icon size={20} aria-hidden="true" />
+            </span>
+            <div>
+              <p>{group.cardLabel} · {group.cardSub}</p>
+              <h1>{stageTitle}</h1>
+            </div>
           </div>
-        </div>
-      </div>
+          <dl className="board-metrics">
+            <div className="board-metric">
+              <dt>{t("col.actualQty")}</dt>
+              <dd>{formatNumber(totals.actualQty)}</dd>
+            </div>
+            <div className="board-metric">
+              <dt>{t("col.plannedQty")}</dt>
+              <dd>{formatNumber(totals.plannedQty)}</dd>
+            </div>
+            <div className="board-metric">
+              <dt>{t("board.completion")}</dt>
+              <dd>{formatPercent(totals.rate)}</dd>
+              <dd className="board-rate-status">
+                {totalStatus === "good" ? <CheckCircle2 size={13} /> : <AlertTriangle size={13} />}
+                {t(`status.${totalStatus}`)}
+              </dd>
+            </div>
+          </dl>
+        </header>
 
-      {/* ===== Board header (tổng quan của riêng công đoạn đang hiển thị) ===== */}
-      <header className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl bg-card p-5 shadow-card ring-1 ring-line">
-        <span className={cn("flex h-12 w-12 items-center justify-center rounded-xl", accent.tile)}>
-          <Icon className="h-6 w-6" strokeWidth={2.2} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium uppercase tracking-wide text-ink-300">
-            {group.cardLabel} · {group.cardSub}
-          </p>
-          <h1 className="truncate text-xl font-bold text-ink-900 lg:text-2xl">
-            {stageTitle}
-          </h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <div>
-            <p className="text-[11px] text-ink-300">{t("board.actualPlan")}</p>
-            <p className="text-base font-bold tabular-nums text-ink-900">
-              {formatNumber(totals.actualQty)} / {formatNumber(totals.plannedQty)}
-            </p>
+        {tabs.length > 1 && (
+          <div className="stage-picker" role="group" aria-label={t("board.stages")}>
+            {tabs.map((tab, i) => (
+              <button key={tab.code} type="button" onClick={() => setTabIdx(i)} aria-pressed={i === tabIdx}>
+                {lang === "vi" ? tab.titleVi : tab.titleEn}
+              </button>
+            ))}
           </div>
-          <div className={cn("flex items-center gap-2 rounded-xl px-4 py-2 ring-1", totalMeta.tile)}>
-            <span className={cn("text-xs", totalMeta.text)}>{t("board.completion")}</span>
-            <span className={cn("text-2xl font-bold tabular-nums", totalMeta.text)}>
-              {formatPercent(totals.rate)}
+        )}
+
+        <section ref={sectionRef} className="board-panel" aria-labelledby="board-details">
+          <div className="board-panel-heading">
+            <h2 id="board-details">{t("board.details")}</h2>
+            <p className="xl:hidden">{t("board.scroll")}</p>
+          </div>
+          <div className="board-scroll" tabIndex={0} role="region" aria-labelledby="board-details">
+            <table className="board-table w-full text-left text-base">
+              <thead>
+                <tr className="bg-soft text-ink-700">
+                  <Th>{t("col.group")}</Th>
+                  <Th className="text-right">{t("col.plannedWorkers")}</Th>
+                  <Th className="text-right">{t("col.actualWorkers")}</Th>
+                  <Th>{t("col.styleNo")}</Th>
+                  <Th>{t("col.poNo")}</Th>
+                  <Th className="text-right">{t("col.poQty")}</Th>
+                  <Th>{t("col.endingProcess")}</Th>
+                  <Th className="text-right">{t("col.smv")}</Th>
+                  <Th className="text-right">{t("col.plannedQty")}</Th>
+                  <Th className="text-right">{t("col.actualQty")}</Th>
+                  <Th className="text-right">{t("col.completion")}</Th>
+                  <Th className="text-right">{t("col.diff")}</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {pageRows.map((r) => (
+                  <Row key={r.id} row={r} />
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="bg-brand-50 font-bold text-ink-900">
+                  <td className="px-3 py-3">{t("footer.total")}</td>
+                  <td className="px-3 py-3 text-right tabular-nums">{totals.plannedWorkers}</td>
+                  <td className="px-3 py-3 text-right tabular-nums">{totals.actualWorkers}</td>
+                  <td colSpan={5} />
+                  <td className="px-3 py-3 text-right tabular-nums">
+                    {formatNumber(totals.plannedQty)}
+                  </td>
+                  <td className="px-3 py-3 text-right tabular-nums">
+                    {formatNumber(totals.actualQty)}
+                  </td>
+                  <td className="px-3 py-3 text-right">{formatPercent(totals.rate)}</td>
+                  <td className="px-3 py-3 text-right tabular-nums">
+                    {formatNumber(totals.actualQty - totals.plannedQty)}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 text-xs text-ink-500">
+            <span>
+              {t("foot.rowsPage", { rows: active.rows.length, page: safePage, pages: pageCount })}
+              {tabs.length > 1 && ` · ${t("foot.tab", { i: tabIdx + 1, n: tabs.length })}`}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Users className="h-3.5 w-3.5" />
+              {t("board.workers")}: {totals.actualWorkers}/{totals.plannedWorkers}
             </span>
           </div>
-        </div>
-      </header>
+        </section>
 
-      {/* ===== Tab selector (chọn thủ công) ===== */}
-      {tabs.length > 1 && (
-        <div className="mt-4 flex flex-wrap gap-2.5">
-          {tabs.map((tab, i) => (
-            <button
-              key={tab.code}
-              onClick={() => setTabIdx(i)}
-              className={cn(
-                "rounded-lg px-4 py-2 text-sm font-semibold transition",
-                i === tabIdx
-                  ? "bg-brand-500 text-white shadow-card"
-                  : "bg-card text-ink-700 ring-1 ring-line hover:bg-brand-50",
-              )}
-            >
-              {i + 1}. {lang === "vi" ? tab.titleVi : tab.titleEn}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* ===== Table ===== */}
-      <section
-        ref={sectionRef}
-        className="mt-4 overflow-hidden rounded-2xl bg-card shadow-card ring-1 ring-line"
-      >
-        <div className="overflow-x-auto">
-          <table className="board-table w-full text-left text-base">
-            <thead>
-              <tr className="bg-soft text-ink-700">
-                <Th>{t("col.group")}</Th>
-                <Th className="text-center">{t("col.plannedWorkers")}</Th>
-                <Th className="text-center">{t("col.actualWorkers")}</Th>
-                <Th>{t("col.styleNo")}</Th>
-                <Th>{t("col.poNo")}</Th>
-                <Th className="text-center">{t("col.poQty")}</Th>
-                <Th>{t("col.endingProcess")}</Th>
-                <Th className="text-center">{t("col.smv")}</Th>
-                <Th className="text-center">{t("col.plannedQty")}</Th>
-                <Th className="text-center">{t("col.actualQty")}</Th>
-                <Th className="text-center">{t("col.completion")}</Th>
-                <Th className="text-center">{t("col.diff")}</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {pageRows.map((r) => (
-                <Row key={r.id} row={r} />
-              ))}
-            </tbody>
-            <tfoot>
-              <tr className="bg-brand-50 font-bold text-ink-900">
-                <td className="px-3 py-3">{t("footer.total")}</td>
-                <td className="px-3 py-3 text-center tabular-nums">{totals.plannedWorkers}</td>
-                <td className="px-3 py-3 text-center tabular-nums">{totals.actualWorkers}</td>
-                <td colSpan={5} />
-                <td className="px-3 py-3 text-center tabular-nums">
-                  {formatNumber(totals.plannedQty)}
-                </td>
-                <td className="px-3 py-3 text-center tabular-nums">
-                  {formatNumber(totals.actualQty)}
-                </td>
-                <td className="px-3 py-3 text-center">{formatPercent(totals.rate)}</td>
-                <td className="px-3 py-3 text-center tabular-nums">
-                  {formatNumber(totals.actualQty - totals.plannedQty)}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-
-        <div className="flex items-center justify-between border-t border-line px-4 py-3 text-xs text-ink-500">
-          <span>
-            {t("foot.rowsPage", { rows: active.rows.length, page: safePage, pages: pageCount })}
-            {tabs.length > 1 && ` · ${t("foot.tab", { i: tabIdx + 1, n: tabs.length })}`}
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Users className="h-3.5 w-3.5" />
-            {t("board.workers")}: {totals.actualWorkers}/{totals.plannedWorkers}
-          </span>
-        </div>
-      </section>
-
-      <footer className="mt-4 text-center text-xs text-ink-300">
-        {t("foot.mock")}
-        {pageCount > 1 && ` · ${t("foot.autoPage")}`}
-      </footer>
-    </main>
+        <footer className="dashboard-foot">
+          {t("foot.mock")}
+          {pageCount > 1 && ` · ${t("foot.autoPage")}`}
+        </footer>
+      </main>
+    </>
   );
 }
 
@@ -247,12 +220,12 @@ function Th({
   className?: string;
 }) {
   return (
-    <th className={cn("px-3 py-2.5 text-xs leading-snug", className)}>{children}</th>
+    <th scope="col" className={cn("px-3 py-2.5 text-xs leading-snug", className)}>{children}</th>
   );
 }
 
 function Row({ row }: { row: BoardRow }) {
-  const { lang } = useApp();
+  const { lang, t } = useApp();
   const process = lang === "vi" ? row.endingProcessVi : row.endingProcessEn;
   const rate = row.plannedQty > 0 ? row.actualQty / row.plannedQty : 0;
   const status = statusOfRate(rate);
@@ -261,21 +234,12 @@ function Row({ row }: { row: BoardRow }) {
   const diff = row.actualQty - row.plannedQty;
 
   return (
-    <tr
-      className={cn(
-        "border-t border-line",
-        status === "bad"
-          ? "bg-rose-50/40 dark:bg-rose-500/10"
-          : status === "warn"
-            ? "bg-amber-50/30 dark:bg-amber-500/10"
-            : "hover:bg-soft",
-      )}
-    >
+    <tr className="border-t border-line">
       <td className="px-3 py-2.5 font-semibold text-ink-900">{row.group}</td>
-      <td className="px-3 py-2.5 text-center tabular-nums">{row.plannedWorkers}</td>
+      <td className="px-3 py-2.5 text-right tabular-nums">{row.plannedWorkers}</td>
       <td
         className={cn(
-          "px-3 py-2.5 text-center font-bold tabular-nums",
+          "px-3 py-2.5 text-right font-bold tabular-nums",
           workerShort ? "text-amber-700 dark:text-amber-300" : "text-ink-900",
         )}
       >
@@ -286,31 +250,33 @@ function Row({ row }: { row: BoardRow }) {
       </td>
       <td className="px-3 py-2.5 tabular-nums">{row.styleNo}</td>
       <td className="px-3 py-2.5 tabular-nums">{row.poNo}</td>
-      <td className="px-3 py-2.5 text-center tabular-nums">{formatNumber(row.poQty)}</td>
+      <td className="px-3 py-2.5 text-right tabular-nums">{formatNumber(row.poQty)}</td>
       <td className="px-3 py-2.5">{process}</td>
-      <td className="px-3 py-2.5 text-center tabular-nums">{row.smv.toFixed(2)}</td>
-      <td className="px-3 py-2.5 text-center tabular-nums">{formatNumber(row.plannedQty)}</td>
-      <td className="px-3 py-2.5 text-center font-bold tabular-nums">
+      <td className="px-3 py-2.5 text-right tabular-nums">{row.smv.toFixed(2)}</td>
+      <td className="px-3 py-2.5 text-right tabular-nums">{formatNumber(row.plannedQty)}</td>
+      <td className="px-3 py-2.5 text-right font-bold tabular-nums">
         {formatNumber(row.actualQty)}
       </td>
-      <td className="px-3 py-2.5 text-center">
+      <td className="px-3 py-2.5 text-right">
         <span
+          title={t(`status.${status}`)}
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm font-semibold ring-1",
             meta.badge,
           )}
         >
           {status === "good" ? (
-            <CheckCircle2 className="h-3.5 w-3.5" />
+            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
           ) : (
-            <AlertTriangle className="h-3.5 w-3.5" />
+            <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
           )}
+          <span className="sr-only">{t(`status.${status}`)} </span>
           {formatPercent(rate)}
         </span>
       </td>
       <td
         className={cn(
-          "px-3 py-2.5 text-center font-bold tabular-nums",
+          "px-3 py-2.5 text-right font-bold tabular-nums",
           diff >= 0
             ? "text-emerald-700 dark:text-emerald-300"
             : "text-rose-700 dark:text-rose-300",

@@ -13,6 +13,7 @@ export interface BoardRow {
   smv: number;
   plannedQty: number;
   actualQty: number;
+  timeToComplete: number;
 }
 
 export interface BoardTab {
@@ -71,8 +72,13 @@ function makeRows(seedKey: string, processEn: string, processVi: string, factory
     const workerDelta = Math.floor(rand() * 5) - 1; // -1..3
     const actualWorkers = Math.max(1, plannedWorkers + workerDelta);
     const plannedQty = 220 + Math.floor(rand() * 4200);
+    const smv = Math.round((0.2 + rand() * 3.2) * 100) / 100;
+    const isZero = rand() < 0.15;
     const factor = 0.55 + rand() * 0.6;
-    const actualQty = Math.round(plannedQty * factor);
+    const actualQty = isZero ? 0 : Math.round(plannedQty * factor);
+    const gapRatio = plannedQty > 0 ? (actualQty - plannedQty) / plannedQty : 0;
+    const timeToComplete =
+      actualQty === 0 ? 0 : Math.round(gapRatio * smv * 1000) / 1000;
     rows.push({
       id: `${seedKey}-r${i + 1}`,
       group: `${processEn.replace(/\s+/g, "-")}-GI-${factory}-0${(i % 3) + 1}`,
@@ -83,9 +89,10 @@ function makeRows(seedKey: string, processEn: string, processVi: string, factory
       poQty: 3000 + Math.floor(rand() * 17000),
       endingProcessEn: processEn,
       endingProcessVi: processVi,
-      smv: Math.round((0.2 + rand() * 3.2) * 100) / 100,
+      smv,
       plannedQty,
       actualQty,
+      timeToComplete,
     });
   }
   return rows;
@@ -114,9 +121,9 @@ export const LINE_GROUPS: LineGroup[] = [
     factory: "F1",
     type: "finishing",
     tabs: buildTabs("F1", [
-      { en: "BUTTONING", vi: "Đóng nút", rows: 2 },
-      { en: "IRONING", vi: "Ủi", rows: 3 },
-      { en: "CHECKING", vi: "Kiểm hàng", rows: 2 },
+      { en: "BUTTONING", vi: "Đóng nút", rows: 18 },
+      { en: "IRONING", vi: "Ủi", rows: 18 },
+      { en: "CHECKING", vi: "Kiểm hàng", rows: 18 },
     ]),
   },
   {
@@ -174,7 +181,7 @@ export const LINE_GROUPS: LineGroup[] = [
     cardSub: "Packing Line",
     factory: "F1",
     type: "packing",
-    tabs: buildTabs("F1", [{ en: "PACKING", vi: "Đóng gói", rows: 4 }]),
+    tabs: buildTabs("F1", [{ en: "PACKING", vi: "Đóng gói", rows: 18 }]),
   },
   {
     code: "def07",

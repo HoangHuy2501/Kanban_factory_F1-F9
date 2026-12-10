@@ -14,12 +14,21 @@ const DAY_KEYS: DictKey[] = [
   "day.sat",
 ];
 
-function pad(n: number) {
+export const WEEKDAY_SHORT = [
+  "SUN",
+  "MON",
+  "TUE",
+  "WED",
+  "THU",
+  "FRI",
+  "SAT",
+];
+
+export function pad(n: number) {
   return String(n).padStart(2, "0");
 }
 
-export default function Clock({ className }: { className?: string }) {
-  const { t } = useApp();
+export function useNow() {
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -28,12 +37,27 @@ export default function Clock({ className }: { className?: string }) {
     return () => clearInterval(timer);
   }, []);
 
+  return now;
+}
+
+export function isoDate(d: Date) {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+export function clockTime(d: Date) {
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+export default function Clock({ className }: { className?: string }) {
+  const { t } = useApp();
+  const now = useNow();
+
   if (!now) {
     return <span className={className}>--:--:--</span>;
   }
 
   const date = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
-  const time = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  const time = clockTime(now);
   const day = t(DAY_KEYS[now.getDay()]);
 
   return (

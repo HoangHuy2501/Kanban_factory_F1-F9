@@ -18,7 +18,7 @@ import { useNow, isoDate, clockTime, WEEKDAY_SHORT } from "./Clock";
 import Controls from "./Controls";
 import { useApp } from "./AppProvider";
 
-const REFRESH_MS = 60_000;
+const REFRESH_MS = 180_000;
 const EMPTY_TAB: BoardTab = { title: null, rows: [] };
 const PAGINATE_MS = 10_000;
 const PANEL_CHROME_PX = 120;

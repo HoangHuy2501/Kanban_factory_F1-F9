@@ -85,7 +85,7 @@ src/
 
 ## Dữ liệu bảng
 
-Mỗi bảng gọi cùng endpoint với `key` trong `src/data/lineGroups.ts` và tải lại mỗi phút.
+Mỗi bảng gọi cùng endpoint với `key` trong `src/data/lineGroups.ts` và tải lại mỗi 3 phút.
 Frontend dùng `process` từ API để nhóm các dòng và đặt tên tab. Cột Công đoạn
 hiển thị mã `operationStaff` (`last_step`).
 Cột % hoàn thành, chênh lệch sản lượng và chênh lệch giờ lấy trực tiếp từ backend.

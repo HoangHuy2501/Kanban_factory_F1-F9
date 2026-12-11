@@ -20,7 +20,7 @@ import { useApp } from "./AppProvider";
 
 const REFRESH_MS = 180_000;
 const EMPTY_TAB: BoardTab = { title: null, rows: [] };
-const PAGINATE_MS = 10_000;
+const PAGINATE_MS = 20_000;
 const PANEL_CHROME_PX = 120;
 const FALLBACK_ROW_H = 44;
 

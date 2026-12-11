@@ -78,6 +78,7 @@ module.exports = {
                 type: 'object',
                 properties: {
                     groupName: nullableString,
+                    process: { ...nullableString, description: 'Tên công đoạn từ SQL Server.' },
                     plannedWorkers: number,
                     actualWorkers: number,
                     itemCode: nullableString,

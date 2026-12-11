@@ -34,6 +34,7 @@ function mapDashboardData(sqlRows, mysqlRows) {
 
         resultByKey.set(key, {
             groupName: row.dept,
+            process: row.process ?? null,
             plannedWorkers: Number(row.cnkh ?? 0),
             actualWorkers,
             itemCode: row.style_no ?? null,

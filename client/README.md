@@ -24,17 +24,23 @@ npm ci
 npm start
 ```
 
-Chạy frontend từ thư mục gốc của repo.
+Chạy frontend từ thư mục `client/`. Tạo `client/.env.local` theo `client/.env.example`.
+
+```env
+VITE_API_BASE_URL=http://localhost:3001
+```
 
 ```bash
+cd client
 npm ci
 npm run dev
 # mở http://localhost:3000
 ```
 
-Next.js chuyển tiếp `/api/dashboard` tới `http://127.0.0.1:3001`. Nếu backend dùng
-địa chỉ khác, đặt `DASHBOARD_API_ORIGIN` trong `.env.local` ở thư mục gốc trước khi
-chạy hoặc build frontend.
+Trình duyệt gọi trực tiếp địa chỉ trong `VITE_API_BASE_URL`. Đặt biến này trước khi
+chạy dev hoặc build frontend. Khi mở frontend trên máy khác, dùng địa chỉ backend
+mà trình duyệt truy cập được. Có thể thêm origin của frontend vào `CORS_ORIGIN`
+trong `server/.env`, phân tách các origin bằng dấu phẩy.
 
 Build production:
 

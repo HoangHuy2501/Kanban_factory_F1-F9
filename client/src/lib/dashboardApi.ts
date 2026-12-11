@@ -1,3 +1,5 @@
+const apiBaseUrl = process.env.VITE_API_BASE_URL?.replace(/\/+$/, "");
+
 interface DashboardRow {
   groupName: string | null;
   process: string | null;
@@ -38,8 +40,10 @@ export interface BoardTab {
 }
 
 export async function fetchDashboard(key: string, signal: AbortSignal): Promise<BoardTab[]> {
+  if (!apiBaseUrl) throw new Error("VITE_API_BASE_URL is missing");
+
   const query = new URLSearchParams({ key });
-  const response = await fetch(`/api/dashboard?${query}`, { signal, cache: "no-store" });
+  const response = await fetch(`${apiBaseUrl}/api/dashboard?${query}`, { signal, cache: "no-store" });
   if (!response.ok) throw new Error(`Dashboard API returned HTTP ${response.status}`);
 
   const payload: { success: boolean; data?: DashboardRow[][] } = await response.json();

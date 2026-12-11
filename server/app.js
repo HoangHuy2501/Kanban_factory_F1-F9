@@ -4,6 +4,8 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const logger = require("morgan");
+const swaggerUi = require("swagger-ui-express");
+const swaggerDocument = require("./src/config/swagger");
 const database = require("./src/config/connectData");
 const databaseMysql = require("./src/config/connectDataMsqls");
 var DashboardRouter = require('./src/routes/dashboard')
@@ -20,6 +22,10 @@ app.use(cors({
 app.use(logger("dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+app.get("/api-docs.json", (req, res) => res.json(swaggerDocument));
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument, {
+    swaggerOptions: { validatorUrl: null },
+}));
 app.use('/api', DashboardRouter);
 
 

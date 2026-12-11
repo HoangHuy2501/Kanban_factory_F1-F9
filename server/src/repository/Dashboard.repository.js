@@ -79,47 +79,47 @@ class DashboardRepository {
     async GetActualQuantity(factory, process_group) {
         try {
             const pool = await getIgPool();
-            const result = await pool.execute(`
+            const query = `
                 SELECT v.flow AS dept, v.cust_style AS style_no, v.order_no AS po_no,
                     v.step AS last_step, SUM(v.qty)   AS actual_output
                 FROM payroll.v_regsum1h_v2 AS v
-                INNER JOIN (SELECT ? AS factory, ? AS process_group) AS p
-                    ON (
+                WHERE v.reg_date = DATE(NOW() - INTERVAL 1 HOUR)
+                    AND (
                         (
-                            p.process_group = 'FINISHING'
-                            AND p.factory IN ('F1', 'F7', 'F8A', 'F8B', 'F9')
+                            :process_group = 'FINISHING'
+                            AND :factory IN ('F1', 'F7', 'F8A', 'F8B', 'F9')
                             AND v.flow LIKE (
-                                CONVERT(CONCAT('%-', p.factory, '-%') USING latin1)
+                                CONVERT(CONCAT('%-', :factory, '-%') USING latin1)
                                 COLLATE latin1_swedish_ci
                             )
                             AND v.flow NOT LIKE ( _latin1'PACKING-%' COLLATE latin1_swedish_ci)
                         )
                         OR (
-                            p.process_group = 'PACKING'
-                            AND p.factory IN ('F1', 'F7', 'F9-01', 'F9-02')
+                            :process_group = 'PACKING'
+                            AND :factory IN ('F1', 'F7', 'F9-01', 'F9-02')
                             AND v.flow LIKE (
-                                CONVERT(CONCAT('PACKING-GI-', p.factory, '-%') USING latin1)
+                                CONVERT(CONCAT('PACKING-GI-', :factory, '-%') USING latin1)
                                 COLLATE latin1_swedish_ci
                             )
                         )
                         OR (
-                            p.factory = 'F2'
-                            AND p.process_group = 'CUTTING'
+                            :factory = 'F2'
+                            AND :process_group = 'CUTTING'
                             AND v.flow LIKE ( _latin1'CUTTING-GI-%' COLLATE latin1_swedish_ci)
                         )
                         OR (
-                            p.factory = 'F2'
-                            AND p.process_group = 'HEAT_TRANSFER'
+                            :factory = 'F2'
+                            AND :process_group = 'HEAT_TRANSFER'
                             AND v.flow LIKE ( _latin1'HEAT!_XFER-GI-%' COLLATE latin1_swedish_ci) ESCAPE '!'
                         )
                         OR (
-                            p.factory = 'F4'
-                            AND p.process_group = 'SOCK_KNITTING'
+                            :factory = 'F4'
+                            AND :process_group = 'SOCK_KNITTING'
                             AND v.flow LIKE ( _latin1'SOCK!_KNIT-GI-F4-%' COLLATE latin1_swedish_ci) ESCAPE '!'
                         )
                         OR (
-                            p.factory = 'F4'
-                            AND p.process_group = 'SOCK_FINISHING'
+                            :factory = 'F4'
+                            AND :process_group = 'SOCK_FINISHING'
                             AND (
                                 v.flow LIKE (
                                     _latin1'SOCK!_CHECK-GI-F4-%' COLLATE latin1_swedish_ci
@@ -131,38 +131,41 @@ class DashboardRepository {
                             )
                         )
                         OR (
-                            p.factory = 'F4'
-                            AND p.process_group = 'EMBROIDERY'
+                            :factory = 'F4'
+                            AND :process_group = 'EMBROIDERY'
                             AND v.flow LIKE ( _latin1'EMBROIDERY-GI-%' COLLATE latin1_swedish_ci)
                             AND v.flow <> _latin1'EMBROIDERY-GI-G-M'
                         )
                         OR (
-                            p.factory = 'F4'
-                            AND p.process_group = 'EMB_FINISHING'
+                            :factory = 'F4'
+                            AND :process_group = 'EMB_FINISHING'
                             AND (
                                 v.flow LIKE ( _latin1'EMB!_CHECK-GI-%' COLLATE latin1_swedish_ci) ESCAPE '!'
                                 OR v.flow = _latin1'EMBROIDERY-GI-G-M'
                             )
                         )
                         OR (
-                            p.factory = 'F5'
-                            AND p.process_group = 'PRINTING'
+                            :factory = 'F5'
+                            AND :process_group = 'PRINTING'
                             AND v.flow LIKE ( _latin1'PRINTING-GI-%' COLLATE latin1_swedish_ci)
                         )
                         OR (
-                            p.factory = 'F5'
-                            AND p.process_group = 'PRINT_FINISHING'
+                            :factory = 'F5'
+                            AND :process_group = 'PRINT_FINISHING'
                             AND (
                                 v.flow LIKE ( _latin1'PRINT!_CHECK-GI-%' COLLATE latin1_swedish_ci ) ESCAPE '!'
                                 OR v.flow LIKE ( _latin1'PRINTING!_DRYING-GI-%' COLLATE latin1_swedish_ci) ESCAPE '!'
                             )
                         )
                     )
-                WHERE v.reg_date = DATE(NOW() - INTERVAL 1 HOUR)
                 GROUP BY v.flow, v.cust_style, v.order_no, v.step
                 ORDER BY v.flow, v.cust_style, v.order_no, v.step;
-            `, [factory, process_group]);
-            return result
+            `;
+            return await pool.execute({
+                sql: query,
+                namedPlaceholders: true,
+                values: { factory, process_group },
+            });
         } catch (error) {
             throw error
         }

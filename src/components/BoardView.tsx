@@ -361,7 +361,7 @@ function Row({ row }: { row: BoardRow }) {
       <td className="px-2 py-1.5 tabular-nums">{row.styleNo ?? "—"}</td>
       <td className="px-2 py-1.5 tabular-nums">{row.poNo ?? "—"}</td>
       <td className="px-2 py-1.5  tabular-nums">{formatNumber(row.poQty)}</td>
-      <td className="px-2 py-1.5">{row.processName ?? "—"}</td>
+      <td className="px-2 py-1.5">{row.endingProcess ?? "—"}</td>
       <td className="px-2 py-1.5  tabular-nums">{row.smv?.toFixed(2) ?? "—"}</td>
       <td className="px-2 py-1.5  tabular-nums">{formatNumber(row.plannedQty)}</td>
       <td className="px-2 py-1.5  font-bold tabular-nums">

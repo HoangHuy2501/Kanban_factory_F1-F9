@@ -22,7 +22,7 @@ export interface BoardRow {
   styleNo: string | number | null;
   poNo: string | number | null;
   poQty: number;
-  processName: string | null;
+  endingProcess: string | number | null;
   smv: number | null;
   plannedQty: number;
   actualQty: number;
@@ -63,7 +63,7 @@ export async function fetchDashboard(key: string, signal: AbortSignal): Promise<
       styleNo: row.itemCode,
       poNo: row.poCode,
       poQty: row.poQty,
-      processName: title,
+      endingProcess: row.operationStaff,
       smv: row.smv,
       plannedQty: row.plannedQty,
       actualQty: row.actualQty,

@@ -16,7 +16,13 @@ const HOST = process.env.HOST || "127.0.0.1";
 
 // Middleware
 app.use(cors({
-    origin: ["http://172.18.1.12:8082", "http://localhost:8082"],
+    origin: [
+        "http://172.18.1.12:8082",
+        "http://localhost:8082",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        ...(process.env.CORS_ORIGIN || "").split(",").map(origin => origin.trim()).filter(Boolean),
+    ],
     credentials: true,
 }));
 app.use(logger("dev"));

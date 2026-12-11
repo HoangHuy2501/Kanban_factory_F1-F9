@@ -1,6 +1,5 @@
 interface DashboardRow {
   groupName: string | null;
-  process?: string | null;
   plannedWorkers: number;
   actualWorkers: number;
   itemCode: string | number | null;
@@ -23,7 +22,7 @@ export interface BoardRow {
   styleNo: string | number | null;
   poNo: string | number | null;
   poQty: number;
-  endingProcess: string | number | null;
+  processName: string | null;
   smv: number | null;
   plannedQty: number;
   actualQty: number;
@@ -49,7 +48,7 @@ export async function fetchDashboard(key: string, signal: AbortSignal): Promise<
 
   const tabs = new Map<string | null, BoardTab>();
   for (const row of payload.data[0]) {
-    const title = row.process?.trim() || null;
+    const title = row.groupName?.split("-", 1)[0].trim() || null;
     let tab = tabs.get(title);
     if (!tab) {
       tab = { title, rows: [] };
@@ -64,7 +63,7 @@ export async function fetchDashboard(key: string, signal: AbortSignal): Promise<
       styleNo: row.itemCode,
       poNo: row.poCode,
       poQty: row.poQty,
-      endingProcess: row.operationStaff,
+      processName: title,
       smv: row.smv,
       plannedQty: row.plannedQty,
       actualQty: row.actualQty,

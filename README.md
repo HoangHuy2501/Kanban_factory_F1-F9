@@ -86,5 +86,6 @@ src/
 ## Dữ liệu bảng
 
 Mỗi bảng gọi cùng endpoint với `key` trong `src/data/lineGroups.ts` và tải lại mỗi phút.
-Backend trả `process` để chia tab. Cột công đoạn cuối hiển thị `operationStaff` (mã `last_step`).
+Frontend lấy phần trước dấu gạch ngang đầu tiên của `groupName` (dept) để chia tab và hiển thị
+tên công đoạn. Ví dụ, `CUTTING-GI-01-M` hiển thị công đoạn `CUTTING`.
 Cột % hoàn thành, chênh lệch sản lượng và chênh lệch giờ lấy trực tiếp từ backend.

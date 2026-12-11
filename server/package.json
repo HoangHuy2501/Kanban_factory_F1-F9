@@ -21,6 +21,7 @@
     "jsonwebtoken": "^9.0.2",
     "morgan": "^1.12.1",
     "mssql": "^11.0.1",
-    "mysql2": "^3.24.6"
+    "mysql2": "^3.24.6",
+    "swagger-ui-express": "^5.0.1"
   }
 }

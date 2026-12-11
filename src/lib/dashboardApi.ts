@@ -1,5 +1,6 @@
 interface DashboardRow {
   groupName: string | null;
+  process: string | null;
   plannedWorkers: number;
   actualWorkers: number;
   itemCode: string | number | null;
@@ -48,7 +49,7 @@ export async function fetchDashboard(key: string, signal: AbortSignal): Promise<
 
   const tabs = new Map<string | null, BoardTab>();
   for (const row of payload.data[0]) {
-    const title = row.groupName?.split("-", 1)[0].trim() || null;
+    const title = row.process?.trim() || null;
     let tab = tabs.get(title);
     if (!tab) {
       tab = { title, rows: [] };

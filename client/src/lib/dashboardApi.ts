@@ -1,3 +1,5 @@
+import { DASHBOARD_API_PATH } from "./dashboardEndpoint.mjs";
+
 interface DashboardRow {
   groupName: string | null;
   process: string | null;
@@ -39,7 +41,7 @@ export interface BoardTab {
 
 export async function fetchDashboard(key: string, signal: AbortSignal): Promise<BoardTab[]> {
   const query = new URLSearchParams({ key });
-  const response = await fetch(`/api/dashboard?${query}`, { signal, cache: "no-store" });
+  const response = await fetch(`${DASHBOARD_API_PATH}?${query}`, { signal, cache: "no-store" });
   if (!response.ok) throw new Error(`Dashboard API returned HTTP ${response.status}`);
 
   const payload: { success: boolean; data?: DashboardRow[][] } = await response.json();

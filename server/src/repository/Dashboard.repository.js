@@ -83,7 +83,7 @@ class DashboardRepository {
                 SELECT v.flow AS dept, v.cust_style AS style_no, v.order_no AS po_no,
                     v.step AS last_step, SUM(v.qty)   AS actual_output
                 FROM payroll.v_regsum1h_v2 AS v
-                INNER JOIN (SELECT ? AS factory, ? AS process_group) AS p
+                INNER JOIN (SELECT CAST(? AS CHAR(20)) AS factory, CAST(? AS CHAR(50)) AS process_group) AS p
                     ON (
                         (
                             p.process_group = 'FINISHING'

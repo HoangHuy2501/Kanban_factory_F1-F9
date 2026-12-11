@@ -41,8 +41,6 @@ function mapDashboardData(sqlRows, mysqlRows) {
             wrkOrder: null,
             poQty: Number(row.po_qty ?? 0),
             operationStaff: row.last_step ?? null,
-            goodsNo: null,
-            goodsName: null,
             smv,
             plannedQty,
             actualQty,

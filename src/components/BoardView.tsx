@@ -11,12 +11,15 @@ import {
   Home,
   Users,
 } from "lucide-react";
-import type { LineGroup, BoardRow } from "@/data/mock";
+import type { LineGroup } from "@/data/lineGroups";
+import { fetchDashboard, type BoardRow, type BoardTab } from "@/lib/dashboardApi";
 import { cn, formatNumber, formatPercent } from "@/lib/format";
 import { useNow, isoDate, clockTime, WEEKDAY_SHORT } from "./Clock";
 import Controls from "./Controls";
 import { useApp } from "./AppProvider";
 
+const REFRESH_MS = 60_000;
+const EMPTY_TAB: BoardTab = { title: null, rows: [] };
 const PAGINATE_MS = 10_000;
 const PANEL_CHROME_PX = 120;
 const FALLBACK_ROW_H = 44;
@@ -37,7 +40,7 @@ const TIER_CELL: Record<Tier, string> = {
 };
 
 export default function BoardView({ group }: { group: LineGroup }) {
-  const { t, lang } = useApp();
+  const { t } = useApp();
   const now = useNow();
   const [pos, setPos] = useState({ tab: 0, page: 1 });
   const [viewH, setViewH] = useState(800);
@@ -46,9 +49,36 @@ export default function BoardView({ group }: { group: LineGroup }) {
   const sectionRef = useRef<HTMLElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
 
-  const tabs = group.tabs;
-  const tabIdx = Math.min(pos.tab, tabs.length - 1);
-  const active = tabs[tabIdx];
+  const [tabs, setTabs] = useState<BoardTab[]>([]);
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const tabIdx = Math.min(pos.tab, Math.max(0, tabs.length - 1));
+  const active = tabs[tabIdx] ?? EMPTY_TAB;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+
+    async function refresh() {
+      try {
+        const data = await fetchDashboard(group.apiKey, controller.signal);
+        if (controller.signal.aborted) return;
+        setTabs(data);
+        setUpdatedAt(new Date());
+        setLoadError(false);
+      } catch {
+        if (controller.signal.aborted) return;
+        setLoadError(true);
+      }
+      timer = setTimeout(refresh, REFRESH_MS);
+    }
+
+    void refresh();
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [group.apiKey]);
 
   useEffect(() => {
     const onResize = () => {
@@ -87,6 +117,7 @@ export default function BoardView({ group }: { group: LineGroup }) {
   }, [active, safePage]);
 
   useEffect(() => {
+    if (tabs.length === 0) return;
     const timer = setInterval(() => {
       setPos((prev) => {
         const tabCount = tabs.length;
@@ -102,7 +133,7 @@ export default function BoardView({ group }: { group: LineGroup }) {
       });
     }, PAGINATE_MS);
     return () => clearInterval(timer);
-  }, [tabs.length]);
+  }, [tabs]);
 
   const totals = useMemo<Totals>(() => {
     const total: Totals = {
@@ -122,26 +153,31 @@ export default function BoardView({ group }: { group: LineGroup }) {
     return total;
   }, [active]);
 
-  const stageTitle = lang === "vi" ? active.titleVi : active.titleEn;
+  const stageTitle = active.title ?? t("board.allStages");
+  const tableMessage = loadError
+    ? t("board.loadError")
+    : updatedAt
+      ? t("board.empty")
+      : t("board.loading");
 
   return (
     <>
       <main className="app-shell">
         <header className="board-banner">
           <span className="banner-accent">{group.cardLabel}</span>
-          <span className="banner-sub">{stageTitle}</span>
+          {tabs.length > 0 && <span className="banner-sub">{stageTitle}</span>}
         </header>
 
         {tabs.length > 1 && (
           <div className="stage-picker" role="group" aria-label={t("board.stages")}>
             {tabs.map((tab, i) => (
               <button
-                key={tab.code}
+                key={tab.title ?? ""}
                 type="button"
                 onClick={() => setPos({ tab: i, page: 1 })}
                 aria-pressed={i === tabIdx}
               >
-                {lang === "vi" ? tab.titleVi : tab.titleEn}
+                {tab.title ?? t("board.allStages")}
               </button>
             ))}
           </div>
@@ -150,6 +186,7 @@ export default function BoardView({ group }: { group: LineGroup }) {
         <section ref={sectionRef} className="board-panel" aria-labelledby="board-details">
           <div className="board-panel-heading">
             <h2 id="board-details">{t("board.details")}</h2>
+            {loadError && updatedAt && <span role="status">{t("board.refreshError")}</span>}
           </div>
           <div className="board-scroll" role="region" aria-labelledby="board-details">
             <table className="board-table w-full text-left">
@@ -171,6 +208,13 @@ export default function BoardView({ group }: { group: LineGroup }) {
                 </tr>
               </thead>
               <tbody>
+                {pageRows.length === 0 && (
+                  <tr>
+                    <td colSpan={13} className="px-2 py-4 text-center" role="status">
+                      {tableMessage}
+                    </td>
+                  </tr>
+                )}
                 {pageRows.map((r) => (
                   <Row key={r.id} row={r} />
                 ))}
@@ -241,10 +285,7 @@ export default function BoardView({ group }: { group: LineGroup }) {
           </div>
         </section>
 
-        <footer className="dashboard-foot">
-          {t("foot.mock")}
-          {pageCount > 1 && ` · ${t("foot.autoPage")}`}
-        </footer>
+        {pageCount > 1 && <footer className="dashboard-foot">{t("foot.autoPage")}</footer>}
       </main>
 
       <div ref={dockRef} className="app-shell dock">
@@ -252,9 +293,7 @@ export default function BoardView({ group }: { group: LineGroup }) {
           <div className="date-pill">
             <ClockIcon size={16} aria-hidden="true" />
             <span>
-              {now
-                ? `${t("dock.syncTime")} ${isoDate(now)} ${clockTime(now)}`
-                : "--:--:--"}
+              {t("dock.syncTime")} {updatedAt ? `${isoDate(updatedAt)} ${clockTime(updatedAt)}` : "--:--:--"}
             </span>
           </div>
           <div className="date-pill">
@@ -300,17 +339,13 @@ function Th({
 }
 
 function Row({ row }: { row: BoardRow }) {
-  const { lang } = useApp();
-  const process = lang === "vi" ? row.endingProcessVi : row.endingProcessEn;
-  const rate = row.plannedQty > 0 ? row.actualQty / row.plannedQty : 0;
   const workerShort = row.actualWorkers < row.plannedWorkers;
-  const diff = row.actualQty - row.plannedQty;
   const tier = tierOf(row);
   const tierCell = TIER_CELL[tier];
 
   return (
     <tr className="border-t border-line">
-      <td className="px-2 py-1.5 font-semibold text-ink-900">{row.group}</td>
+      <td className="px-2 py-1.5 font-semibold text-ink-900">{row.group ?? "—"}</td>
       <td className="px-2 py-1.5  tabular-nums">{row.plannedWorkers}</td>
       <td
         className={cn(
@@ -323,23 +358,23 @@ function Row({ row }: { row: BoardRow }) {
           {workerShort && <AlertTriangle className="h-3 w-3 text-amber-600 dark:text-amber-300" />}
         </span>
       </td>
-      <td className="px-2 py-1.5 tabular-nums">{row.styleNo}</td>
-      <td className="px-2 py-1.5 tabular-nums">{row.poNo}</td>
+      <td className="px-2 py-1.5 tabular-nums">{row.styleNo ?? "—"}</td>
+      <td className="px-2 py-1.5 tabular-nums">{row.poNo ?? "—"}</td>
       <td className="px-2 py-1.5  tabular-nums">{formatNumber(row.poQty)}</td>
-      <td className="px-2 py-1.5">{process}</td>
-      <td className="px-2 py-1.5  tabular-nums">{row.smv.toFixed(2)}</td>
+      <td className="px-2 py-1.5">{row.endingProcess ?? "—"}</td>
+      <td className="px-2 py-1.5  tabular-nums">{row.smv?.toFixed(2) ?? "—"}</td>
       <td className="px-2 py-1.5  tabular-nums">{formatNumber(row.plannedQty)}</td>
       <td className="px-2 py-1.5  font-bold tabular-nums">
         {formatNumber(row.actualQty)}
       </td>
       <td className={cn("px-2 py-1.5 font-bold tabular-nums", tierCell)}>
-        {formatPercent(rate)}
+        {formatPercent(row.completionRate / 100)}
       </td>
       <td className={cn("px-2 py-1.5  font-bold tabular-nums", tierCell)}>
-        {formatNumber(diff)}
+        {formatNumber(row.varianceQty)}
       </td>
       <td className={cn("px-2 py-1.5  font-bold tabular-nums", tierCell)}>
-        {row.timeToComplete.toFixed(3)}
+        {row.varianceHours.toFixed(3)}
       </td>
     </tr>
   );

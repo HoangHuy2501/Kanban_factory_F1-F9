@@ -63,7 +63,7 @@ src/
   components/
     AppProvider.tsx         # Context ngôn ngữ + theme, lưu localStorage, bật class dark
     Controls.tsx            # Nút chọn ngôn ngữ VI/EN/中 và đổi sáng/tối
-    BoardView.tsx           # Bảng chi tiết: tab chọn thủ công, phân trang tự 10s, highlight dòng
+    BoardView.tsx           # Bảng chi tiết: tab chọn thủ công, phân trang tự 20s, highlight dòng
     LineCard.tsx             # Thẻ chuyền trên portal (gọn, không gộp chỉ số)
     Clock.tsx               # Đồng hồ + ngày theo ngôn ngữ
     lineIcon.tsx            # Icon và màu theo loại chuyền (có biến thể nền tối)
@@ -79,7 +79,7 @@ src/
 - Header mỗi trang có nút đổi ngôn ngữ (VI / EN / 中) và nút sáng/tối; lựa chọn được nhớ ở lần mở sau.
 - Các cột số liệu được căn giữa, cột mã/PO canh trái để bảng thẳng hàng, dễ đọc trên TV.
 - Thẻ chuyền ở portal chỉ hiển thị tên và loại; **không** gộp % hoàn thành hay SL thực/kế hoạch (vì gộp nhiều công đoạn không chính xác). Các chỉ số tổng quan chỉ hiện trong bảng chi tiết của từng công đoạn đang xem.
-- Số dòng mỗi trang **tự vừa khít chiều cao màn hình** (đo chiều cao 1 dòng và khoảng trống còn lại), màn nhỏ ít dòng, không cuộn dọc; bảng dài hơn một trang thì tự chuyển trang sau **10 giây**. Bảng tự chuyển công đoạn sau trang cuối.
+- Số dòng mỗi trang **tự vừa khít chiều cao màn hình** (đo chiều cao 1 dòng và khoảng trống còn lại), màn nhỏ ít dòng, không cuộn dọc; bảng dài hơn một trang thì tự chuyển trang sau **20 giây**. Bảng tự chuyển công đoạn sau trang cuối.
 - Ba mức trạng thái, có chữ kèm màu (không chỉ dựa vào màu):
   - **Đạt** (≥95%): xanh lá
   - **Sát mục tiêu** (80–94%): vàng hổ phách

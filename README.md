@@ -1,4 +1,4 @@
-# Kanban TV — Next.js (giao diện mock, không nối dữ liệu thật)
+# Kanban TV — Next.js
 
 Bản dựng lại giao diện bảng Kanban công đoạn sau dành cho màn hình TV nhà máy,
 thiết kế lại theo hướng **sáng, tương phản cao, chữ lớn, dễ đọc cho người lớn tuổi**,
@@ -11,17 +11,32 @@ những chỉ số đáng chú ý (tiến độ chậm, thiếu công nhân, ch�
 - Font **Inter** (fallback Segoe UI / Be Vietnam Pro)
 - Đa ngữ **Việt / Anh / Trung**, chế độ **sáng / tối**, lưu lựa chọn vào `localStorage`
 - **lucide-react** cho icon
-- Dữ liệu phát sinh cố định (mock) trong `src/data/mock.ts` — không gọi API thật.
+- Dữ liệu bảng lấy từ Express qua `GET /api/dashboard?key=...`.
 
 ## Chạy local
 
+Cấu hình kết nối SQL Server và MySQL cho backend, đặt `PORT=3001` trong `server/.env`,
+rồi chạy backend trong một terminal riêng.
+
 ```bash
-npm install
+cd server
+npm ci
+npm start
+```
+
+Chạy frontend từ thư mục gốc của repo.
+
+```bash
+npm ci
 npm run dev
 # mở http://localhost:3000
 ```
 
-Build production (đã kiểm tra `next build` thành công):
+Next.js chuyển tiếp `/api/dashboard` tới `http://127.0.0.1:3001`. Nếu backend dùng
+địa chỉ khác, đặt `DASHBOARD_API_ORIGIN` trong `.env.local` ở thư mục gốc trước khi
+chạy hoặc build frontend.
+
+Build production:
 
 ```bash
 npm run build
@@ -37,16 +52,17 @@ npm start   # http://localhost:3000
 src/
   app/
     layout.tsx              # Khung chung, metadata
-    page.tsx                # Portal Dashboard: lưới 17 thẻ chuyền gọn + KPI đếm
+    page.tsx                # Portal Dashboard: lưới 17 thẻ chuyền
     board/[code]/page.tsx    # Trang bảng theo mã nhóm (def01 … def17)
   components/
     AppProvider.tsx         # Context ngôn ngữ + theme, lưu localStorage, bật class dark
     Controls.tsx            # Nút chọn ngôn ngữ VI/EN/中 và đổi sáng/tối
-    BoardView.tsx           # Bảng chi tiết: tab chọn thủ công, phân trang tự 20s, highlight dòng
+    BoardView.tsx           # Bảng chi tiết: tab chọn thủ công, phân trang tự 10s, highlight dòng
     LineCard.tsx             # Thẻ chuyền trên portal (gọn, không gộp chỉ số)
     Clock.tsx               # Đồng hồ + ngày theo ngôn ngữ
     lineIcon.tsx            # Icon và màu theo loại chuyền (có biến thể nền tối)
-  data/mock.ts              # 17 nhóm, 33 tab, dòng công việc mock
+  data/lineGroups.ts        # 17 nhóm và key backend tương ứng
+  lib/dashboardApi.ts       # Gọi API và ánh xạ dữ liệu bảng
   lib/format.ts             # Định dạng số, %, trạng thái (đạt / cảnh báo / chậm)
   lib/i18n.ts               # Từ điển 3 ngôn ngữ và hàm dịch placeholder
 ```
@@ -56,8 +72,8 @@ src/
 - Nền sáng (`#f3f7fb`), thẻ trắng, viền nhạt; chữ slate đậm, số dùng tabular-nums; có nền tối đồng bộ qua biến màu.
 - Header mỗi trang có nút đổi ngôn ngữ (VI / EN / 中) và nút sáng/tối; lựa chọn được nhớ ở lần mở sau.
 - Các cột số liệu được căn giữa, cột mã/PO canh trái để bảng thẳng hàng, dễ đọc trên TV.
-- Thẻ chuyền ở portal chỉ hiển thị tên, loại và số công đoạn; **không** gộp % hoàn thành hay SL thực/kế hoạch (vì gộp nhiều công đoạn không chính xác). Các chỉ số tổng quan chỉ hiện trong bảng chi tiết của từng công đoạn đang xem.
-- Số dòng mỗi trang **tự vừa khít chiều cao màn hình** (đo chiều cao 1 dòng và khoảng trống còn lại), màn nhỏ ít dòng, không cuộn dọc; bảng dài hơn một trang thì tự chuyển trang sau **20 giây**. Tab công đoạn đổi thủ công, không tự xoay.
+- Thẻ chuyền ở portal chỉ hiển thị tên và loại; **không** gộp % hoàn thành hay SL thực/kế hoạch (vì gộp nhiều công đoạn không chính xác). Các chỉ số tổng quan chỉ hiện trong bảng chi tiết của từng công đoạn đang xem.
+- Số dòng mỗi trang **tự vừa khít chiều cao màn hình** (đo chiều cao 1 dòng và khoảng trống còn lại), màn nhỏ ít dòng, không cuộn dọc; bảng dài hơn một trang thì tự chuyển trang sau **10 giây**. Bảng tự chuyển công đoạn sau trang cuối.
 - Ba mức trạng thái, có chữ kèm màu (không chỉ dựa vào màu):
   - **Đạt** (≥95%): xanh lá
   - **Sát mục tiêu** (80–94%): vàng hổ phách
@@ -67,9 +83,8 @@ src/
 - Tiêu đề song ngữ Anh – Việt; bảng có cột Group, công nhân KH/thực tế, mã hàng, PO,
   SL PO, công đoạn, SMV, SL KH/thực tế, % hoàn thành, chênh lệch.
 
-## Ghi chú
+## Dữ liệu bảng
 
-- Toàn bộ số liệu là **mock tất định** (cùng seed nên ổn định giữa các lần tải),
-  phục vụ demo giao diện; chưa nối T8/IGM hay bất kỳ database thật nào.
-- Nếu muốn nối API thật: thay phần đọc trong `src/data/mock.ts` bằng gọi
-  `/board-group/list`, `/board/{code}/config`, `/board/{code}/data` như hệ thống cũ.
+Mỗi bảng gọi cùng endpoint với `key` trong `src/data/lineGroups.ts` và tải lại mỗi phút.
+Backend trả `process` để chia tab. Cột công đoạn cuối hiển thị `operationStaff` (mã `last_step`).
+Cột % hoàn thành, chênh lệch sản lượng và chênh lệch giờ lấy trực tiếp từ backend.

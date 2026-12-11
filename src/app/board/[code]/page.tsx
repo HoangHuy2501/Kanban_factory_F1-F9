@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getGroup } from "@/data/mock";
+import { getGroup } from "@/data/lineGroups";
 import BoardView from "@/components/BoardView";
 
 export default async function BoardPage({
@@ -10,5 +10,5 @@ export default async function BoardPage({
   const { code } = await params;
   const group = getGroup(code);
   if (!group) notFound();
-  return <BoardView group={group} />;
+  return <BoardView key={group.code} group={group} />;
 }

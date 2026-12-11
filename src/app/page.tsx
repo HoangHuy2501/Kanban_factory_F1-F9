@@ -1,6 +1,6 @@
 "use client";
 
-import { LINE_GROUPS } from "@/data/mock";
+import { LINE_GROUPS } from "@/data/lineGroups";
 import LineCard from "@/components/LineCard";
 import DashboardBar from "@/components/DashboardBar";
 import Controls from "@/components/Controls";
@@ -18,7 +18,6 @@ export default function PortalPage() {
             <LineCard key={group.code} group={group} />
           ))}
         </section>
-        <footer className="dashboard-foot">{t("foot.mock")}</footer>
       </main>
       <div className="app-shell dock">
         <Controls />

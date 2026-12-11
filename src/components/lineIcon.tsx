@@ -8,7 +8,7 @@ import {
   PenTool,
   type LucideIcon,
 } from "lucide-react";
-import type { LineType } from "@/data/mock";
+import type { LineType } from "@/data/lineGroups";
 
 export const LINE_ICON: Record<LineType, LucideIcon> = {
   finishing: Shirt,

@@ -3,9 +3,9 @@ function mapDashboardData(sqlRows, mysqlRows) {
         throw new Error("sqlRows và mysqlRows phải là mảng");
     }
 
-    const makeKey = ({ dept, last_step, style_no, po_no }) =>
+    const makeKey = ({ dept, style_no, po_no }) =>
         JSON.stringify(
-            [dept, last_step, style_no, po_no].map(value =>
+            [dept, style_no, po_no].map(value =>
                 String(value ?? "").trim()
             )
         );

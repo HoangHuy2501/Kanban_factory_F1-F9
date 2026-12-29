@@ -65,6 +65,10 @@ export interface KanbanRow {
   timePct: number | null;
   /** Working minutes elapsed in the shift at fetch time (drives line efficiency). */
   workedMinutes: number;
+  /** Earned minutes: Σ(actualQty × smv) for the whole line, returned by the server. */
+  earnedMinutes?: number;
+  /** Line labor efficiency %, returned by the server (null when capacity is 0). */
+  lineEfficiencyPct?: number | null;
 }
 
 export interface KanbanDataset {

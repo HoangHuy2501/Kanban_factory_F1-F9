@@ -17,7 +17,8 @@ class DashboardRepository {
                             END) AS process,
                         x.dept, x.emp_num AS cnkh, x.fact_emp_num AS cntt,
                         x.short_code AS style_no, x.ord_no AS po_no, x.ord_qty AS po_qty,
-                        x.pro_no AS last_step, k.smv, x.plan_qty
+                        x.pro_no AS last_step, k.smv, x.plan_qty,
+                        x.def02 AS shift_start, x.def03 AS shift_end
                     FROM [RDS].[erp_t8_GI].[dbo].[sfc_pro_emp_num_def01] x
                     LEFT JOIN [TongeBi].[dbo].[kanban_smv] k
                         ON k.style = x.short_code AND k.ord_no = x.ord_no AND k.step = x.pro_no

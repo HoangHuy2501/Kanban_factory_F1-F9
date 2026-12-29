@@ -38,6 +38,15 @@ const maxOf = (values: number[]): number =>
     0,
   );
 
+/**
+ * Line efficiency: prefer the value already computed by the server
+ * (`lineEfficiencyPct`); fall back to the local formula for mock data.
+ */
+const resolveEfficiency = (rows: KanbanRow[], workers: number): number | null => {
+  const serverPct: number | null | undefined = rows[0]?.lineEfficiencyPct;
+  if (serverPct != null) return serverPct;
+  return laborEfficiency(rows, workers);
+};
 /** Lowest completion first; rows without a completion value go last. */
 const compareCompletion = (left: KanbanRow, right: KanbanRow): number => {
   const leftPct: number | null = left.completionPct;
@@ -91,7 +100,7 @@ export const groupRowsByLine = (rows: KanbanRow[]): LineGroup[] => {
         actualWorkers,
         totalPlan,
         totalActual,
-        overallPct: laborEfficiency(lineRows, actualWorkers),
+        overallPct: resolveEfficiency(lineRows, actualWorkers),
         rows: [...lineRows].sort(compareCompletion),
       };
     },

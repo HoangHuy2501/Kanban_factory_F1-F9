@@ -1,49 +1,66 @@
-export function cn(...parts: Array<string | false | null | undefined>): string {
-  return parts.filter(Boolean).join(" ");
-}
+import type { Locale } from '@/i18n/messages';
+import { WEEKDAY_LABELS } from '@/i18n/messages';
 
-export function formatNumber(n: number): string {
-  return n.toLocaleString("en-US");
-}
-
-export function formatPercent(rate: number): string {
-  return `${Math.round(rate * 100)}%`;
-}
-
-export type Status = "good" | "warn" | "bad";
-
-export function statusOfRate(rate: number): Status {
-  if (rate >= 0.95) return "good";
-  if (rate >= 0.8) return "warn";
-  return "bad";
-}
-
-export const STATUS_META: Record<
-  Status,
-  { label: string; badge: string; dot: string; rowTone: string; tile: string; text: string }
-> = {
-  good: {
-    label: "status.good",
-    badge: "bg-[var(--good-bg)] text-[var(--good-text)] ring-[var(--good-ring)]",
-    dot: "bg-[var(--good-dot)]",
-    rowTone: "text-[var(--good-text)]",
-    tile: "bg-[var(--good-bg)] ring-[var(--good-ring)]",
-    text: "text-[var(--good-text)]",
-  },
-  warn: {
-    label: "status.warn",
-    badge: "bg-[var(--warn-bg)] text-[var(--warn-text)] ring-[var(--warn-ring)]",
-    dot: "bg-[var(--warn-dot)]",
-    rowTone: "text-[var(--warn-text)]",
-    tile: "bg-[var(--warn-bg)] ring-[var(--warn-ring)]",
-    text: "text-[var(--warn-text)]",
-  },
-  bad: {
-    label: "status.bad",
-    badge: "bg-[var(--bad-bg)] text-[var(--bad-text)] ring-[var(--bad-ring)]",
-    dot: "bg-[var(--bad-dot)]",
-    rowTone: "text-[var(--bad-text)]",
-    tile: "bg-[var(--bad-bg)] ring-[var(--bad-ring)]",
-    text: "text-[var(--bad-text)]",
-  },
+const LOCALE_CODES: Record<Locale, string> = {
+  vi: 'vi-VN',
+  en: 'en-US',
 };
+
+const pad = (value: number): string => String(value).padStart(2, '0');
+
+export const formatQuantity = (value: number, locale: Locale): string =>
+  new Intl.NumberFormat(LOCALE_CODES[locale], { maximumFractionDigits: 0 }).format(
+    value,
+  );
+
+export const formatSignedQuantity = (value: number, locale: Locale): string => {
+  const formatted: string = formatQuantity(Math.abs(value), locale);
+  if (value < 0) return `-${formatted}`;
+  return formatted;
+};
+
+export const formatDifference = (value: number, locale: Locale): string => {
+  const formatted: string = formatQuantity(value, locale);
+  return value > 0 ? `+${formatted}` : formatted;
+};
+
+export const formatDecimal = (value: number, fractionDigits = 2): string => {
+  const rounded: number = Number(value.toFixed(fractionDigits));
+  return String(rounded);
+};
+
+export const formatPercent = (value: number): string =>
+  `${formatDecimal(value, 1)}%`;
+
+export const formatHours = (value: number): string => value.toFixed(3);
+
+export const formatWorkers = (planned: number, actual: number): string =>
+  `${planned}/${actual}`;
+
+export const formatDateTime = (date: Date): string =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(
+    date.getHours(),
+  )}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+
+export const formatClock = (date: Date): string =>
+  `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+
+export const formatHourMinute = (date: Date): string =>
+  `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+
+export const formatWeekdayDate = (date: Date, locale: Locale): string => {
+  const weekday: string = WEEKDAY_LABELS[locale][date.getDay()];
+  const day: string = pad(date.getDate());
+  const month: string = pad(date.getMonth() + 1);
+  const year: string = String(date.getFullYear());
+
+  if (locale === 'vi') {
+    return `${weekday}, ${day}/${month}/${year}`;
+  }
+
+  const monthName: string = date.toLocaleDateString('en-US', { month: 'short' });
+  return `${weekday}, ${monthName} ${date.getDate()}, ${year}`;
+};
+
+export const formatTimeWithWeekday = (date: Date, locale: Locale): string =>
+  `${formatDateTime(date)} ${WEEKDAY_LABELS[locale][date.getDay()]}`;

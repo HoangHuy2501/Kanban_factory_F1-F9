@@ -1,19 +1,26 @@
-import type { Metadata } from "next";
-import type { ReactNode } from "react";
-import { AppProvider } from "@/components/AppProvider";
-import "./globals.css";
+import type { Metadata, Viewport } from 'next';
+
+import { Providers } from '@/components/providers';
+
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: "Factory Kanban TV",
-  description: "Bảng Kanban sản xuất trên màn hình TV nhà máy (dữ liệu mock)",
+  title: 'Factory Kanban F1–F9',
+  description:
+    'TV kanban board for factory processes: daily target achievement, plan vs actual output by production line.',
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
-  return (
-    <html lang="vi">
-      <body className="min-h-screen">
-        <AppProvider>{children}</AppProvider>
-      </body>
-    </html>
-  );
-}
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+};
+
+const RootLayout = ({ children }: { children: React.ReactNode }) => (
+  <html lang="en" suppressHydrationWarning>
+    <body className="h-dvh w-full overflow-hidden bg-kb-canvas text-kb-ink antialiased">
+      <Providers>{children}</Providers>
+    </body>
+  </html>
+);
+
+export default RootLayout;

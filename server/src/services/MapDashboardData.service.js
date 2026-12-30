@@ -23,7 +23,7 @@ const round = (value, digits) => {
     return Math.round(value * factor) / factor;
 };
 
-/** "08:00:00" | Date(mssql TIME) → số phút kể từ 00:00. Trả null nếu không đọc được. */
+/** "08:00" | "08:00:00" | "2026-12-30 07:30" | Date(mssql TIME) → phút kể từ 00:00. null nếu không đọc được. */
 const toMinutesOfDay = (value) => {
     if (value == null || value === '') return null;
 
@@ -38,7 +38,14 @@ const toMinutesOfDay = (value) => {
             : value.getHours() * 60 + value.getMinutes();
     }
 
-    const match = String(value).trim().match(/^(\d{1,2}):(\d{2})/);
+    const str = String(value).trim();
+    // Lấy phần giờ trong "YYYY-MM-DD HH:mm[:ss]" hoặc ISO "YYYY-MM-DDTHH:mm:ss"
+    const timePart = str.includes('T')
+        ? str.split('T')[1]
+        : str.includes(' ')
+            ? str.split(' ')[1]
+            : str;
+    const match = timePart.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?/);
     return match ? Number(match[1]) * 60 + Number(match[2]) : null;
 };
 
@@ -165,9 +172,11 @@ function mapDashboardData(sqlRows, mysqlRows, { now = new Date() } = {}) {
 }
 
 /**
- * Hiệu suất lao động theo chuyền (dept):
+ * Hiệu suất lao động theo chuyền (dept), tính theo phút:
  *
- *   Hiệu suất = Σ(TT từng thể × SMV tương ứng) / (CN thực tế × số phút đã làm) × 100%
+ *   EarnedMinutes = Σ(TT từng thể × SMV tương ứng)
+ *   CapacityMin   = CN thực tế × số phút đã làm
+ *   Hiệu suất     = EarnedMinutes / CapacityMin × 100%
  *
  * Tổng hợp trên cùng chuyền: phút công earned theo SMV, số CN thực tế lớn nhất,
  * số phút làm việc lớn nhất. Gắn kết quả vào mọi dòng của chuyền để FE đọc thẳng.
@@ -177,11 +186,11 @@ function attachLineEfficiency(rows) {
 
     for (const row of rows) {
         const agg = byLine.get(row.groupName) ?? {
-            earned: 0,
+            earnedMinutes: 0,
             workers: 0,
             workedMinutes: 0,
         };
-        agg.earned += row.actualQty * (row.smv ?? 0);
+        agg.earnedMinutes += row.actualQty * (row.smv ?? 0);
         agg.workers = Math.max(agg.workers, row.actualWorkers);
         agg.workedMinutes = Math.max(agg.workedMinutes, row.workedMinutes);
         byLine.set(row.groupName, agg);
@@ -189,10 +198,13 @@ function attachLineEfficiency(rows) {
 
     for (const row of rows) {
         const agg = byLine.get(row.groupName);
-        const capacity = agg.workers * agg.workedMinutes;
-        row.earnedMinutes = round(agg.earned, 3);
+        const capacityMinutes = agg.workers * agg.workedMinutes;
+
+        row.earnedMinutes = round(agg.earnedMinutes, 3);
         row.lineEfficiencyPct =
-            capacity > 0 ? round((agg.earned / capacity) * 100, 1) : null;
+            capacityMinutes > 0
+                ? round((agg.earnedMinutes / capacityMinutes) * 100, 1)
+                : null;
     }
 
     return rows;

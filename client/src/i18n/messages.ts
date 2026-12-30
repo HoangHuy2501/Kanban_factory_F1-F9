@@ -66,6 +66,7 @@ const vi = {
   'line.totalPlan': 'Tổng KH',
   'line.totalActual': 'Tổng TT',
   'line.overall': 'Hiệu suất',
+  'line.records': 'Bản ghi',
   'card.style': 'Mã hàng',
   'card.po': 'PO',
   'card.endingProcess': 'CĐ cuối',
@@ -78,6 +79,7 @@ const vi = {
   'card.completion': '% hoàn thành',
   'card.timeProgress': 'Tỷ lệ sản lượng theo mốc thời gian',
   'card.timeTarget': 'Mục tiêu',
+  'card.ppcAlert': 'PPC lưu ý!',
   'legend.title': 'Mức cảnh báo',
 } as const;
 
@@ -134,6 +136,7 @@ const en: Record<MessageKey, string> = {
   'line.totalPlan': 'Total Plan',
   'line.totalActual': 'Total Actual',
   'line.overall': 'Efficiency',
+  'line.records': 'Records',
   'card.style': 'Style',
   'card.po': 'PO',
   'card.endingProcess': 'End Pro.',
@@ -146,6 +149,7 @@ const en: Record<MessageKey, string> = {
   'card.completion': '% Complete',
   'card.timeProgress': 'Output % by time milestone',
   'card.timeTarget': 'Target',
+  'card.ppcAlert': 'PPC Alert!',
   'legend.title': 'Alert levels',
 };
 

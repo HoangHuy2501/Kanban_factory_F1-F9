@@ -103,15 +103,16 @@ function mapDashboardData(sqlRows, mysqlRows, { now = new Date() } = {}) {
         actualByKey.set(key, (actualByKey.get(key) ?? 0) + actualOutput);
     }
 
-    const resultByKey = new Map();
+    const resultRows = [];
     const generatedAt = now.toISOString();
+    let rowIndex = 0;
 
     for (const row of sqlRows) {
         const key = makeKey(row);
 
-        // Giữ dòng SQL Server đầu tiên cho mỗi khóa.
-        if (resultByKey.has(key)) continue;
-
+        // Không gộp dòng trùng: giữ lại toàn bộ bản ghi mà query đã trả về.
+        // Các dòng cùng khóa (dept + last_step + style_no + po_no) hiển thị
+        // cùng một sản lượng thực tế của khóa đó (SLTT gộp từ MySQL theo khóa).
         const plannedQty = Number(row.plan_qty ?? 0);
         const actualQty = actualByKey.get(key) ?? 0;
         const actualWorkers = Number(row.cntt ?? 0);
@@ -142,8 +143,8 @@ function mapDashboardData(sqlRows, mysqlRows, { now = new Date() } = {}) {
                 ? round((varianceQty * smv) / (actualWorkers * 60), 3)
                 : null;
 
-        resultByKey.set(key, {
-            id: key,
+        resultRows.push({
+            id: `${key}#${rowIndex++}`,
             groupName: row.dept,
             process: row.process ?? null,
             plannedWorkers: Number(row.cnkh ?? 0),
@@ -168,7 +169,7 @@ function mapDashboardData(sqlRows, mysqlRows, { now = new Date() } = {}) {
         });
     }
 
-    return attachLineEfficiency(Array.from(resultByKey.values()));
+    return attachLineEfficiency(resultRows);
 }
 
 /**

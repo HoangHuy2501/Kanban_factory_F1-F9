@@ -20,6 +20,72 @@ export const deriveTabName = (dept: string): string => {
 export const resolveRowTabName = (row: KanbanRow): string =>
   row.tabName?.trim() || deriveTabName(row.dept);
 
+export type TabMode = 'single' | 'dept';
+
+/** "F5 PRINTING" → "PRINTING", "F4 SOCK - KNITTING" → "SOCK - KNITTING". */
+export const resolveSingleTabLabel = (code: string): string => {
+  const parts: string[] = code.trim().split(/\s+/);
+  const label: string = parts.length > 1 ? parts.slice(1).join(' ') : code;
+  return label.trim().toUpperCase();
+};
+
+/**
+ * Chuẩn hoá `tabName` của từng dòng theo cấu hình của công đoạn:
+ * `single` gộp mọi chuyền vào 1 tab, `dept` tách tab theo tên chuyền.
+ */
+export const applyTabMode = (
+  rows: KanbanRow[],
+  mode: TabMode | undefined,
+  code: string,
+): KanbanRow[] => {
+  if (mode === 'single') {
+    const tab: string = resolveSingleTabLabel(code);
+    return rows.map((row: KanbanRow) => ({ ...row, tabName: tab }));
+  }
+
+  if (mode === 'dept') {
+    return rows.map((row: KanbanRow) => ({
+      ...row,
+      tabName: deriveTabName(row.dept),
+    }));
+  }
+
+  return rows;
+};
+
+/**
+ * Ghép danh sách tab lấy từ dữ liệu với thứ tự tab cố định của công đoạn:
+ * tab có dữ liệu đứng theo `preset`, tab không khai báo trong preset nằm sau.
+ * Khi chưa có dòng nào thì trả về chính preset để board vẫn hiện đủ tab.
+ */
+export const orderTabsByPreset = (
+  tabs: string[],
+  preset: string[] | undefined,
+): string[] => {
+  if (!preset || preset.length === 0) {
+    return tabs;
+  }
+
+  const normalize = (value: string): string => value.trim().toUpperCase();
+  const ordered: string[] = [];
+
+  preset.forEach((item: string) => {
+    const hit: string | undefined = tabs.find(
+      (tab: string) => normalize(tab) === normalize(item),
+    );
+    if (hit !== undefined && !ordered.includes(hit)) {
+      ordered.push(hit);
+    }
+  });
+  tabs.forEach((tab: string) => {
+    if (!ordered.includes(tab)) {
+      ordered.push(tab);
+    }
+  });
+
+  return ordered.length > 0 ? ordered : preset.map((item: string) => item.trim());
+};
+
 export const buildTabs = (rows: KanbanRow[]): string[] => {
   const tabs: string[] = [];
   rows.forEach((row: KanbanRow) => {

@@ -27,8 +27,9 @@ Yêu cầu: Node.js >= 18.18 (khuyến nghị Node 20 hoặc 22).
 - Dashboard 17 công đoạn, tab nhóm ALL / FINISHING / PACKING / SOCK / F2 / F5 / F4.
 - Trang chi tiết `/kanban/[processId]`: banner một dòng, tab công đoạn cuộn ngang,
   bảng theo chuyền, thẻ style với % ngày và khối % theo mốc thời gian.
-- Tự động nhảy trang mỗi 15 giây; hết trang cuối thì tự sang tab kế tiếp, bỏ qua tab
-  không có dữ liệu; mỗi lần nhảy đều làm mới dữ liệu và không reset vị trí đang xem.
+- Tự động nhảy trang mỗi 30 giây; hết trang cuối thì tự sang tab kế tiếp có dữ liệu.
+  Có thể bật/tắt bằng `AUTO_PAGE_ENABLED` trong `src/config/display.ts`; dữ liệu
+  tự làm mới độc lập mỗi 10 phút.
 - Sắp xếp thẻ theo % hoàn thành tăng dần, phân trang theo chiều cao màn hình đo được.
 - Hiệu suất chuyền = Σ(Thực tế × SMV) / (CN thực tế × Số phút đã làm) × 100,
   số phút làm việc tính theo ca 08:00–12:00 và 13:00–17:00.
@@ -57,7 +58,7 @@ Yêu cầu: Node.js >= 18.18 (khuyến nghị Node 20 hoặc 22).
     │   ├── ui/                 # skeleton, toaster
     │   ├── providers.tsx
     │   └── page-skeleton.tsx
-    ├── config/                 # process-catalog, display (geometry + 15s), alert-rules
+    ├── config/                 # process-catalog, display (geometry + 30s + refresh), alert-rules
     ├── data/mock/              # dữ liệu mẫu 17 công đoạn
     ├── hooks/                  # use-kanban-data, use-auto-page, use-element-height, use-now
     ├── i18n/messages.ts        # toàn bộ nhãn EN / VI

@@ -10,6 +10,8 @@ interface ProcessTabsProps<T extends string> {
   onTabChange: (tab: T) => void;
   ariaLabel?: string;
   scrollable?: boolean;
+  /** Nhãn hiển thị theo ngôn ngữ; mặc định in nguyên giá trị tab. */
+  renderLabel?: (tab: T) => string;
 }
 
 export const ProcessTabs = <T extends string>({
@@ -18,6 +20,7 @@ export const ProcessTabs = <T extends string>({
   onTabChange,
   ariaLabel,
   scrollable = false,
+  renderLabel,
 }: ProcessTabsProps<T>) => {
   const { t } = useAppUi();
   const trackRef = useRef<HTMLDivElement>(null);
@@ -60,7 +63,7 @@ export const ProcessTabs = <T extends string>({
             onClick={() => onTabChange(tab)}
             className={`font-display shrink-0 whitespace-nowrap rounded-full px-[clamp(10px,1vw,28px)] py-[clamp(4px,0.5vh,11px)] text-[clamp(11px,0.9vw,28px)] font-medium uppercase leading-tight tracking-[0.02em] transition-[color,background-color,box-shadow,transform] duration-200 ease-out active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kb-head/60 ${stateClass}`}
           >
-            {tab}
+            {renderLabel ? renderLabel(tab) : tab}
           </button>
         );
       })}

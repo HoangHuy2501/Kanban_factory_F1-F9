@@ -3,6 +3,7 @@
 import { ChartColumn, Package, TrendingUp, UserCheck, UsersRound } from 'lucide-react';
 
 import { FitText } from '@/components/kanban/FitText';
+import { RecordChip } from '@/components/kanban/RecordChip';
 import { StyleCard } from '@/components/kanban/StyleCard';
 import {
   COMPLETION_BAND_ACCENTS,
@@ -62,13 +63,16 @@ export const LineSection = ({ group, geometry }: LineSectionProps) => {
           <span className="shrink-0 font-display text-[clamp(12px,min(1.15vw,2.2vh),34px)] font-normal leading-none text-kb-label">
             {t('line.label')}
           </span>
-          <h2 className="min-w-0 flex-1">
+          <h2 className="flex min-w-0 flex-1 items-center">
             <FitText
               text={group.dept}
               title={group.dept}
-              className="font-display font-bold leading-tight text-kb-ink"
+              className="min-w-0 flex-1 gap-[clamp(14px,min(1.5vw,3vh),40px)] font-display font-bold leading-tight text-kb-ink"
               baseFontSize={LINE_FONT}
               minFontSize={LINE_FONT_MIN}
+              trailing={
+                <RecordChip shown={group.rows.length} total={group.recordCount} />
+              }
             />
           </h2>
         </div>

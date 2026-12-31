@@ -173,6 +173,8 @@ export const PROCESSES: ProcessConfig[] = [
     category: 'knitting',
     accent: 'indigo',
     activity: { vi: 'Dệt tất', en: 'Sock Knitting' },
+    tabMode: 'single',
+    tabPreset: ['SOCK - KNITTING'],
   },
   {
     id: 'f4-sock-finishing',
@@ -181,6 +183,8 @@ export const PROCESSES: ProcessConfig[] = [
     category: 'finishing',
     accent: 'indigo',
     activity: { vi: 'Hoàn thiện tất', en: 'Sock Finishing' },
+    // 4 tab theo hệ thống mẫu; board vẫn hiện đủ tab khi ngày đó chưa có dữ liệu.
+    tabPreset: ['CLOSE SEAM', 'CHECKING', '4N/6T', 'FINAL CHECKING'],
   },
   {
     id: 'f2-heat-transfer',
@@ -197,6 +201,8 @@ export const PROCESSES: ProcessConfig[] = [
     category: 'cutting',
     accent: 'pink',
     activity: { vi: 'Cắt vải', en: 'Cutting' },
+    tabMode: 'single',
+    tabPreset: ['CUTTING'],
   },
   {
     id: 'f5-printing',
@@ -205,6 +211,7 @@ export const PROCESSES: ProcessConfig[] = [
     category: 'printing',
     accent: 'violet',
     activity: { vi: 'In', en: 'Printing' },
+    tabMode: 'single',
   },
   {
     id: 'f5-print-finishing',
@@ -213,6 +220,7 @@ export const PROCESSES: ProcessConfig[] = [
     category: 'finishing',
     accent: 'violet',
     activity: { vi: 'Hoàn thiện in', en: 'Print Finishing' },
+    tabMode: 'dept',
   },
   {
     id: 'f4-embroidery',
@@ -221,6 +229,8 @@ export const PROCESSES: ProcessConfig[] = [
     category: 'embroidery',
     accent: 'graphite',
     activity: { vi: 'Thêu', en: 'Embroidery' },
+    tabMode: 'single',
+    tabPreset: ['EMBROIDERY'],
   },
   {
     id: 'f4-emb-finishing',
@@ -229,6 +239,7 @@ export const PROCESSES: ProcessConfig[] = [
     category: 'finishing',
     accent: 'graphite',
     activity: { vi: 'Hoàn thiện thêu', en: 'Embroidery Finishing' },
+    tabMode: 'dept',
   },
 ];
 

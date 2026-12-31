@@ -1,6 +1,12 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 interface FitTextProps {
   text: string;
@@ -11,6 +17,12 @@ interface FitTextProps {
   allowWrap?: boolean;
   maxLines?: number;
   onWrapChange?: (wrapped: boolean) => void;
+  /**
+   * Phần tử hiển thị ngay sau text trên cùng một dòng (ví dụ badge số bản ghi).
+   * Khi có `trailing`, text vẫn được canh theo bề rộng còn lại nên không bị thu nhỏ
+   * quá mức, và badge luôn bám sát cuối text.
+   */
+  trailing?: ReactNode;
 }
 
 const MEASURE_SIZE = 100;
@@ -27,10 +39,12 @@ export const FitText = ({
   allowWrap = false,
   maxLines,
   onWrapChange,
+  trailing,
 }: FitTextProps) => {
   const wrapRef = useRef<HTMLSpanElement>(null);
   const measureRef = useRef<HTMLSpanElement>(null);
   const minRef = useRef<HTMLSpanElement>(null);
+  const trailingRef = useRef<HTMLSpanElement>(null);
   const [avail, setAvail] = useState(0);
   const [ratio, setRatio] = useState(0);
   const [minPx, setMinPx] = useState(0);
@@ -45,7 +59,12 @@ export const FitText = ({
     let frame = 0;
 
     const update = (): void => {
-      setAvail(wrap.clientWidth);
+      const trailingNode = trailingRef.current;
+      const gapPx: number = parseFloat(window.getComputedStyle(wrap).columnGap);
+      const reserve: number = trailingNode
+        ? trailingNode.getBoundingClientRect().width + (Number.isNaN(gapPx) ? 0 : gapPx)
+        : 0;
+      setAvail(Math.max(0, wrap.clientWidth - reserve));
       setRatio(
         (measure.getBoundingClientRect().width / MEASURE_SIZE) * SAFETY,
       );
@@ -62,12 +81,13 @@ export const FitText = ({
     const observer = new ResizeObserver(schedule);
     observer.observe(wrap);
     observer.observe(measure);
+    if (trailingRef.current) observer.observe(trailingRef.current);
 
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [text, minFontSize]);
+  }, [text, minFontSize, trailing]);
 
   const needed: number = ratio > 0 ? avail / ratio : 0;
   const wrapped: boolean = allowWrap && needed > 0 && needed < minPx;
@@ -102,7 +122,7 @@ export const FitText = ({
   return (
     <span
       ref={wrapRef}
-      className={`relative block min-w-0 ${className}`}
+      className={`relative ${trailing ? 'flex min-w-0 items-center' : 'block min-w-0'} ${className}`}
       style={{ fontSize }}
       title={title}
     >
@@ -115,6 +135,11 @@ export const FitText = ({
       >
         {text}
       </span>
+      {trailing ? (
+        <span ref={trailingRef} className="shrink-0">
+          {trailing}
+        </span>
+      ) : null}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute left-0 top-0 h-0 w-0 overflow-hidden"

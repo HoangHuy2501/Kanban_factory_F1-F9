@@ -8,6 +8,8 @@ export interface LineGroup {
   totalPlan: number;
   totalActual: number;
   overallPct: number | null;
+  /** Tổng số bản ghi (dòng dữ liệu) của chuyền, giữ nguyên khi chuyền bị chia trang. */
+  recordCount: number;
   rows: KanbanRow[];
 }
 
@@ -101,6 +103,7 @@ export const groupRowsByLine = (rows: KanbanRow[]): LineGroup[] => {
         totalPlan,
         totalActual,
         overallPct: resolveEfficiency(lineRows, actualWorkers),
+        recordCount: lineRows.length,
         rows: [...lineRows].sort(compareCompletion),
       };
     },
@@ -169,6 +172,7 @@ export const paginateLineGroups = (
         totalPlan: group.totalPlan,
         totalActual: group.totalActual,
         overallPct: group.overallPct,
+        recordCount: group.recordCount,
         rows: group.rows.slice(offset, offset + take),
       };
 

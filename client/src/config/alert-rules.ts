@@ -27,6 +27,15 @@ export const resolveBandFromPct = (completionPct: number | null): CompletionBand
 export const resolveCompletionBand = (row: KanbanRow): CompletionBand =>
   resolveBandFromPct(row.completionPct);
 
+/**
+ * Cảnh báo đỏ cho % sản lượng theo ngày vượt ngưỡng: sản lượng thực tế cao hơn
+ * kế hoạch ngày từ 150% trở lên — bộ phận PPC cần kiểm tra lại kế hoạch/ghi nhận.
+ */
+export const PPC_ALERT_PCT = 150;
+
+export const isPpcAlert = (completionPct: number | null): boolean =>
+  completionPct !== null && completionPct >= PPC_ALERT_PCT;
+
 export interface CompletionBandAccent {
   block: string;
   value: string;

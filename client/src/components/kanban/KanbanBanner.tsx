@@ -1,6 +1,7 @@
 'use client';
 
 import { ProcessTabs } from '@/components/kanban/ProcessTabs';
+import { resolveTabLabel } from '@/config/tab-labels';
 import { useAppUi } from '@/providers/app-ui-provider';
 import type { ProcessConfig } from '@/types/kanban';
 
@@ -18,7 +19,10 @@ export const KanbanBanner = ({
   onTabChange,
 }: KanbanBannerProps) => {
   const { locale, t } = useAppUi();
-  const headline: string = activeTab ?? process.activity[locale];
+  const headline: string =
+    activeTab === null
+      ? process.activity[locale]
+      : resolveTabLabel(process.id, activeTab, locale);
 
   return (
     <section className="shrink-0 rounded-[clamp(16px,1.3vw,28px)] bg-kb-surface px-[clamp(12px,1.3vw,42px)] py-[clamp(7px,1.05vh,26px)] text-kb-ink shadow-sm ring-1 ring-kb-line">
@@ -43,6 +47,7 @@ export const KanbanBanner = ({
               activeTab={activeTab}
               onTabChange={onTabChange}
               scrollable
+              renderLabel={(tab: string) => resolveTabLabel(process.id, tab, locale)}
             />
           </div>
         ) : null}

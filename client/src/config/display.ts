@@ -1,5 +1,9 @@
+/** Bật tự chuyển trang trên TV. */
 export const AUTO_PAGE_ENABLED = true;
-export const AUTO_PAGE_INTERVAL_MS = 15000;
+/** Mỗi 30 giây tự sang trang kế tiếp. */
+export const AUTO_PAGE_INTERVAL_MS = 30000;
+/** Dữ liệu được làm mới (gọi lại API) mỗi 10 phút. */
+export const DATA_REFRESH_MS = 600000;
 
 export interface BoardGeometry {
   columns: number;

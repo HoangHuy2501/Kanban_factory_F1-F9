@@ -29,9 +29,11 @@ import {
   type LineGroup,
 } from '@/lib/kanban-board';
 import {
+  applyTabMode,
   arrangeRowsForTabs,
   buildTabs,
   filterRowsByTab,
+  orderTabsByPreset,
   resolveActiveTab,
   resolveNextTab,
 } from '@/lib/kanban-tabs';
@@ -57,9 +59,20 @@ const KanbanPage = () => {
   const areaHeight: number = useElementHeight(areaRef);
 
   const { data, isLoading, isError, refetch } = useKanbanData(process?.id ?? '');
-  const rows: KanbanRow[] = useMemo(() => data?.rows ?? [], [data]);
+  const rows: KanbanRow[] = useMemo(
+    () =>
+      applyTabMode(
+        data?.rows ?? [],
+        process?.tabMode,
+        process?.code ?? '',
+      ),
+    [data, process],
+  );
 
-  const tabs: string[] = useMemo(() => buildTabs(rows), [rows]);
+  const tabs: string[] = useMemo(
+    () => orderTabsByPreset(buildTabs(rows), process?.tabPreset),
+    [rows, process],
+  );
   const [selectedTab, setSelectedTab] = useState<string | null>(null);
   const activeTab: string | null = resolveActiveTab(tabs, selectedTab);
   const tabRows: KanbanRow[] = useMemo(
@@ -75,6 +88,15 @@ const KanbanPage = () => {
     () => paginateLineGroups(lineGroups, geometry, areaHeight),
     [lineGroups, geometry, areaHeight],
   );
+  /** Tổng số bản ghi của cả tab hiện tại (mọi chuyền), dùng cho chip ở footer. */
+  const recordTotal: number = useMemo(
+    () =>
+      lineGroups.reduce(
+        (sum: number, group: LineGroup): number => sum + group.recordCount,
+        0,
+      ),
+    [lineGroups],
+  );
   const pageCount: number = Math.max(1, pages.length);
   const { pageIndex, goToPage } = useAutoPage({
     pageCount,
@@ -87,11 +109,17 @@ const KanbanPage = () => {
         setSelectedTab(nextTab);
       }
     },
-    onCycle: () => {
-      void refetch();
-    },
   });
   const pageSections: LineGroup[] = pages[pageIndex] ?? [];
+  /** Số bản ghi đang hiển thị trên trang hiện tại, dùng cho chip record ở footer. */
+  const recordShown: number = useMemo(
+    () =>
+      pageSections.reduce(
+        (sum: number, group: LineGroup): number => sum + group.rows.length,
+        0,
+      ),
+    [pageSections],
+  );
 
   if (!process) {
     return (
@@ -148,6 +176,8 @@ const KanbanPage = () => {
           pageIndex={pageIndex}
           pageCount={pageCount}
           onPageChange={goToPage}
+          recordTotal={recordTotal}
+          recordShown={recordShown}
         />
       </footer>
     </div>

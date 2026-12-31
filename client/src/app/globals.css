@@ -65,6 +65,29 @@
   }
 }
 
+/* Icon cảnh báo PPC: nhấp nháy nhẹ để mắt nhận ra nhưng không gây chói trên TV. */
+@keyframes kb-alert-blink {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.12);
+  }
+}
+
+.kb-alert-icon {
+  animation: kb-alert-blink 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-alert-icon {
+    animation: none;
+  }
+}
+
 @media (max-height: 560px) {
   .kb-tiles {
     grid-auto-rows: minmax(0, 1fr);

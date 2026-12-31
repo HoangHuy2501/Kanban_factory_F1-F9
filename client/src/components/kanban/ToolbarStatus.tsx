@@ -7,6 +7,7 @@ import { CONTROL_PILL_COMPACT_CLASS } from '@/components/kanban/control-styles';
 import { HomeButton } from '@/components/kanban/HomeButton';
 import { LanguageSwitcher } from '@/components/kanban/LanguageSwitcher';
 import { Pagination } from '@/components/kanban/Pagination';
+import { RecordChip } from '@/components/kanban/RecordChip';
 import { ThemeSwitcher } from '@/components/kanban/ThemeSwitcher';
 import { useNow } from '@/hooks/use-now';
 import { formatDateTime, formatTimeWithWeekday } from '@/lib/format';
@@ -17,6 +18,10 @@ interface ToolbarStatusProps {
   pageIndex: number;
   pageCount: number;
   onPageChange: (index: number) => void;
+  /** Tổng số bản ghi của tab đang xem (tất cả chuyền), hiển thị ở cuối thanh trạng thái. */
+  recordTotal?: number;
+  /** Số bản ghi đang hiển thị trên trang hiện tại của tab. */
+  recordShown?: number;
 }
 
 export const ToolbarStatus = ({
@@ -24,6 +29,8 @@ export const ToolbarStatus = ({
   pageIndex,
   pageCount,
   onPageChange,
+  recordTotal,
+  recordShown,
 }: ToolbarStatusProps) => {
   const { locale, t } = useAppUi();
   const now: Date = useNow();
@@ -63,6 +70,13 @@ export const ToolbarStatus = ({
         </div>
 
         <div className="flex min-w-max flex-1 items-center justify-end gap-2">
+          {recordTotal !== undefined ? (
+            <RecordChip
+              shown={recordShown}
+              total={recordTotal}
+              variant="footer"
+            />
+          ) : null}
             <ThemeSwitcher compact />
           <Pagination
             pageIndex={pageIndex}

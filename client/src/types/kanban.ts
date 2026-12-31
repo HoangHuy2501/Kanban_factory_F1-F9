@@ -42,6 +42,18 @@ export interface ProcessConfig {
   category: ProcessCategory;
   accent: ProcessAccent;
   activity: LocalizedText;
+  /**
+   * Cách chia tab trên board:
+   * - `single`: gộp tất cả chuyền của công đoạn vào 1 tab duy nhất.
+   * - `dept`: tách tab theo tên chuyền (dept), dùng khi dữ liệu trả về nhiều nhóm máy.
+   * - bỏ trống: giữ nguyên hành vi cũ (ưu tiên `process` do API trả về).
+   */
+  tabMode?: 'single' | 'dept';
+  /**
+   * Thứ tự tab cố định (tên thô trong DB). Dùng cho công đoạn đã biết trước
+   * danh sách tab nhưng hôm nay chưa có dữ liệu, để board vẫn hiện đủ tab.
+   */
+  tabPreset?: string[];
 }
 
 export interface KanbanRow {
